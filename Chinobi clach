@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Shinobi Clash</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101322;color:white;font-family:Arial;overflow:hidden;touch-action:none}
+header{text-align:center;padding:12px;background:#171c32;font-size:23px;font-weight:bold;color:#ffca55}
+#arena{height:62vh;position:relative;overflow:hidden;background:linear-gradient(#252b48,#55506a 65%,#28283c)}
+.floor{position:absolute;bottom:0;width:100%;height:28%;background:repeating-linear-gradient(90deg,#514052 0 45px,#655064 46px 48px)}
+.fighter{position:absolute;bottom:20%;width:90px;height:150px;text-align:center;transition:left .12s}
+.fighter .body{font-size:75px;filter:drop-shadow(0 0 10px #8e73ff)}
+.fighter .name{font-weight:bold;text-shadow:0 2px 4px black}
+#sasuke{left:15%}
+#naruto{left:70%}
+#naruto .body{filter:drop-shadow(0 0 15px orange)}
+.bar{height:13px;background:#333;border:1px solid white;margin:5px;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:#32dc74;width:100%;transition:width .2s}
+#chakra{background:#318cff}
+#hud{display:flex;justify-content:space-around;padding:5px;background:#171c32}
+.panel{width:45%;text-align:center;font-size:12px}
+#message{text-align:center;padding:8px;color:#ffcf61;font-weight:bold}
+#controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;position:absolute;bottom:10px;width:100%}
+button{border:0;border-radius:13px;background:#343e65;color:white;font-size:14px;font-weight:bold;padding:16px 3px;box-shadow:0 4px #171b30}
+button:active{transform:translateY(3px);box-shadow:none;background:#6879bb}
+.special{background:#793b9e}
+#restart{background:#a34a32}
+</style>
+</head>
+<body>
+<header>⚔️ SHINOBI CLASH ⚔️</header>
+<div id="hud">
+ <div class="panel">САСКЕ
+  <div class="bar"><div id="hp1" class="fill"></div></div>
+  <div class="bar"><div id="cp1" class="fill" style="background:#318cff"></div></div>
+ </div>
+ <div class="panel">НАРУТО — БАРИОН
+  <div class="bar"><div id="hp2" class="fill"></div></div>
+ </div>
+</div>
+<div id="arena">
+ <div class="floor"></div>
+ <div id="sasuke" class="fighter"><div class="body">🥷</div><div class="name">Саске</div></div>
+ <div id="naruto" class="fighter"><div class="body">🦊</div><div class="name">Наруто</div></div>
+</div>
+<div id="message">Выбери действие и победи Наруто!</div>
+<div id="controls">
+ <button onclick="move(-1)">◀</button>
+ <button onclick="move(1)">▶</button>
+ <button onclick="jump()">⬆ ПРЫЖОК</button>
+ <button onclick="block()">🛡 БЛОК</button>
+ <button onclick="attack()">👊 УДАР</button>
+ <button class="special" onclick="chidori()">⚡ ЧИДОРИ</button>
+ <button class="special" onclick="amaterasu()">🔥 АМАТЕРАСУ</button>
+ <button class="special" onclick="susanoo()">💜 СУСАНОО</button>
+ <button id="restart" onclick="restart()" style="grid-column:span 4">↻ НОВЫЙ БОЙ</button>
+</div>
+<script>
+let hp=100,enemy=100,chakra=100,x=15,guard=false,over=false;
+const $=id=>document.getElementById(id);
+function update(){
+ $('hp1').style.width=hp+'%';
+ $('hp2').style.width=enemy+'%';
+ $('cp1').style.width=chakra+'%';
+ $('sasuke').style.left=x+'%';
+ if(hp<=0||enemy<=0){
+ over=true;
+ $('message').textContent=enemy<=0?'🏆 САСКЕ ПОБЕДИЛ!':'💀 НАРУТО ПОБЕДИЛ!';
+ }
+}
+function say(t){if(!over)$('message').textContent=t}
+function move(d){if(over)return;x=Math.max(0,Math.min(78,x+d*5));say('Саске перемещается!');update()}
+function damage(n){if(over)return;enemy=Math.max(0,enemy-n);update()}
+function attack(){if(over)return;damage(9);say('👊 Удар Саске!')}
+function chidori(){if(over||chakra<25)return say('Недостаточно чакры!');chakra-=25;damage(23);say('⚡ ЧИДОРИ!');update()}
+function amaterasu(){if(over||chakra<35)return say('Недостаточно чакры!');chakra-=35;damage(30);say('🔥 ЧЁРНОЕ ПЛАМЯ АМАТЕРАСУ!');update()}
+function susanoo(){if(over||chakra<30)return say('Недостаточно чакры!');chakra-=30;guard=true;setTimeout(()=>guard=false,3000);say('💜 СУСАНОО ЗАЩИЩАЕТ САСКЕ!');update()}
+function jump(){if(over)return;let el=$('sasuke');el.style.transform='translateY(-85px)';setTimeout(()=>el.style.transform='',450);say('Саске прыгает!')}
+function block(){if(over)return;guard=true;say('🛡 БЛОК!');setTimeout(()=>guard=false,1800)}
+function ai(){
+if(over)return;
+if(Math.random()<.65){hp=Math.max(0,hp-(guard?2:6));say(guard?'Блок поглотил большую часть урона!':'Наруто атакует!')}
+chakra=Math.min(100,chakra+3);
+update();
+}
+function restart(){hp=enemy=chakra=100;x=15;guard=over=false;$('message').textContent='Новый бой начинается!';update()}
+setInterval(ai,1800);
+update();
+</script>
+</body>
+</html>
